@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Camping Number Picker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', sans-serif;
+            background: linear-gradient(135deg, #0B2545, #134074, #1D4E89);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* Vibrant Forest & Stars Theme */
+        h1 {
+            font-size: 2.5rem;
+            color: #FF9F1C;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.6), 0 0 15px #FF6B6B;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* The Campsite Scene */
+        .stage {
+            width: 320px;
+            height: 320px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        /* CSS Camping Tent */
+        .tent {
+            width: 220px;
+            height: 180px;
+            position: relative;
+            transition: transform 0.2s;
+            transform-style: preserve-3d;
+            margin-top: 40px;
+        }
+
+        .tent:hover {
+            transform: scale(1.05);
+        }
+
+        /* Shaking animation when rustling the tent */
+        .shake {
+            animation: rustleEffect 0.5s ease-in-out infinite;
+        }
+
+        @keyframes rustleEffect {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-6px, 4px) rotate(-3deg); }
+            40% { transform: translate(5px, -4px) rotate(2deg); }
+            60% { transform: translate(-4px, 2px) rotate(-2deg); }
+            80% { transform: translate(4px, 1px) rotate(1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* Outer Tent Body (Triangle) */
+        .tent-body {
+            width: 0;
+            height: 0;
+            border-left: 110px solid transparent;
+            border-right: 110px solid transparent;
+            border-bottom: 160px solid #FF6B6B; /* Vibrant Coral/Red Tent */
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            filter: drop-shadow(0 15px 20px rgba(0,0,0,0.5));
+        }
+
+        /* Tent Stripes/Details */
+        .tent-body::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-bottom: 120px solid #FF8E53; /* Inner accent color */
+            bottom: -160px;
+            left: -80px;
+        }
+
+        /* Left and Right Flaps */
+        .flap-left, .flap-right {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-bottom: 130px solid #D14949; /* Darker shade for inside flap shadow */
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 3;
+        }
+
+        .flap-left {
+            border-left: 55px solid transparent;
+            border-right: 55px solid #FF6B6B;
+            left: 0;
+            transform-origin: left bottom;
+        }
+
+        .flap-right {
+            border-left: 55px solid #FF6B6B;
+            border-right: 55px solid transparent;
+            right: 0;
+            transform-origin: right bottom;
+        }
+
+        /* Inside warm campfire glow */
+        .campfire-glow {
+            position: absolute;
+            width: 120px;
+            height: 90px;
+            background: radial-gradient(circle, #FFCE6D 0%, rgba(255,159,28,0) 70%);
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        /* Open State Modifier */
+        .tent.open .flap-left {
+            transform: rotateY(-120deg) skewY(10deg);
+        }
+        .tent.open .flap-right {
+            transform: rotateY(120deg) skewY(-10deg);
+        }
+        .tent.open .campfire-glow {
+            opacity: 1;
+            animation: campfireFlicker 1s infinite alternate;
+        }
+
+        @keyframes campfireFlicker {
+            0% { transform: translateX(-50%) scale(0.9); opacity: 0.8; }
+            100% { transform: translateX(-50%) scale(1.2); opacity: 1; }
+        }
+
+        /* Campfire Logs sitting in front of the tent */
+        .logs {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 15px;
+            background: #5C3D2E;
+            border-radius: 5px;
+            z-index: 4;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+        }
+        .logs::before {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 15px;
+            background: #4A3124;
+            border-radius: 5px;
+            transform: rotate(20deg);
+        }
+
+        /* Magic Number Reveal (Looks like a glowing marshmallow/lantern) */
+        .lucky-number {
+            position: absolute;
+            font-size: 0px;
+            font-weight: bold;
+            color: #0B2545;
+            text-shadow: 0 0 5px #fff;
+            z-index: 5;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+            pointer-events: none;
+            background: radial-gradient(circle, #FFFFFF, #FFCE6D);
+            width: 0px;
+            height: 0px;
+            border-radius: 30% 30% 40% 40%; /* Slightly organic marshmallow shape */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid #FF9F1C;
+            box-shadow: 0 0 35px rgba(255, 206, 109, 0.9);
+        }
+
+        .lucky-number.show {
+            font-size: 5.5rem;
+            width: 140px;
+            height: 140px;
+            transform: translateY(-110px);
+        }
+
+        /* Interactive Controls */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+            font-family: inherit;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        #draw-btn {
+            background: linear-gradient(45deg, #4E9F3D, #1E5128); /* Forest Green colors */
+            border: 2px solid #D8E9A8;
+        }
+        #draw-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(78, 159, 61, 0.6);
+        }
+
+        #reset-btn {
+            background: linear-gradient(45deg, #FF9F1C, #FF6B6B); /* Sunset Campfire vibes */
+        }
+        #reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 159, 28, 0.5);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Remaining Camper Grid Badge */
+        .remaining-count {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Campfire Spark Particles */
+        .particle {
+            position: absolute;
+            background: #FF9F1C;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 6;
+            animation: floatUp 0.9s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌲 Classroom Camping Adventure 🌲</h1>
+        
+        <div class="stage" id="stage" onclick="startHunt()">
+            <div class="lucky-number" id="lucky-number">?</div>
+            
+            <div class="tent" id="tent">
+                <div class="campfire-glow"></div>
+                <div class="tent-body"></div>
+                <div class="flap-left"></div>
+                <div class="flap-right"></div>
+                <div class="logs"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="draw-btn" onclick="startHunt()">Explore Tent!</button>
+            <button id="reset-btn" onclick="resetHunt()">Reset Camp</button>
+        </div>
+
+        <div class="remaining-count" id="pool-info">
+            Campers Left in Woods: 28 / 28
+        </div>
+    </div>
+
+    <script>
+        // Setup Game Pool
+        let totalNumbers = 28;
+        let availableNumbers = Array.from({ length: totalNumbers }, (_, i) => i + 1);
+        let isAnimating = false;
+
+        const tent = document.getElementById('tent');
+        const luckyNumberDiv = document.getElementById('lucky-number');
+        const poolInfo = document.getElementById('pool-info');
+        const stage = document.getElementById('stage');
+
+        // Audio System Generator (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'rustle') {
+                // Low triangle wave simulating a zip/rustle of tent canvas
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.linearRampToValueAtTime(160, now + 1.2);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 1.2);
+                osc.start(now);
+                osc.stop(now + 1.2);
+
+            } else if (type === 'reveal') {
+                // Bright, clear acoustic/chime flavor for camping success
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(1320, now + 0.4);
+                
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                
+                osc.start(now);
+                osc.stop(now + 0.6);
+
+                // Cozy harmony layer
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(554.37, now + 0.08); // C# major harmony vibe
+                osc2.frequency.exponentialRampToValueAtTime(1108.73, now + 0.4);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                gain2.gain.setValueAtTime(0.2, now);
+                gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                osc2.start(now + 0.08);
+                osc2.stop(now + 0.6);
+
+            } else if (type === 'empty') {
+                // Low hollow whistle sound
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(120, now + 0.4);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        // Fire sparks floating up from the tent campfire opening
+        function createParticles() {
+            const colors = ['#FF9F1C', '#FF6B6B', '#FFCE6D', '#E71D36', '#FFFFFF'];
+            for (let i = 0; i < 35; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 7 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Float upwards like real fire embers
+                const angle = (Math.random() * Math.PI) + Math.PI; // Keeps trajectory upward-bound
+                const distance = Math.random() * 140 + 70;
+                const mx = Math.cos(angle) * distance;
+                const my = Math.sin(angle) * distance - 30;
+                
+                particle.style.setProperty('--mx', `${mx}px`);
+                particle.style.setProperty('--my', `${my}px`);
+                
+                // Spawn inside tent door center
+                particle.style.left = '160px';
+                particle.style.top = '190px';
+                
+                stage.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        // Core App Flow
+        function startHunt() {
+            if (isAnimating) return;
+
+            // Instantly transition out of old number if already open
+            if (tent.classList.contains('open')) {
+                tent.classList.remove('open');
+                luckyNumberDiv.classList.remove('show');
+                setTimeout(startHunt, 400);
+                return;
+            }
+
+            if (availableNumbers.length === 0) {
+                playSound('empty');
+                alert("All campers have been called out! Hit 'Reset Camp' to start a new adventure.");
+                return;
+            }
+
+            isAnimating = true;
+            playSound('rustle');
+            tent.classList.add('shake');
+
+            // Wait 1.2 seconds for the suspenseful tent rustling
+            setTimeout(() => {
+                tent.classList.remove('shake');
+                tent.classList.add('open');
+
+                const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+                const drawnNumber = availableNumbers.splice(randomIndex, 1)[0];
+
+                luckyNumberDiv.innerText = drawnNumber;
+                luckyNumberDiv.classList.add('show');
+                
+                playSound('reveal');
+                createParticles();
+                updateUI();
+
+                isAnimating = false;
+            }, 1200);
+        }
+
+        function updateUI() {
+            poolInfo.innerText = `Campers Left in Woods: ${availableNumbers.length} / ${totalNumbers}`;
+        }
+
+        function resetHunt() {
+            if (isAnimating) return;
+            availableNumbers = Array.from({ length: totalNumbers }, (_, i) => i + 1);
+            tent.classList.remove('open', 'shake');
+            luckyNumberDiv.classList.remove('show');
+            updateUI();
+        }
+    </script>
+</body>
+</html>
